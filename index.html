@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat Browser</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10131a;color:#eef2ff}
+body{max-width:980px;margin:24px auto;padding:0 14px}
+h1{font-size:1.5rem}.bar{display:flex;gap:8px;margin:12px 0}
+input,button{padding:12px;border:1px solid #394150;border-radius:10px;background:#1a2030;color:inherit}
+input{flex:1;min-width:0}button{cursor:pointer}img{width:100%;border:1px solid #394150;border-radius:12px;background:#080a0f}
+#status{color:#aab5ca;font-size:.9rem;min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>Chat Browser</h1>
+<p>Локальная панель управления общим браузером. Скриншот обновляется по кнопке.</p>
+<div class="bar"><input id="url" type="url" value="https://example.com" aria-label="Адрес сайта"><button id="open">Открыть</button></div>
+<div class="bar"><input id="text" placeholder="Текст для активного поля" aria-label="Текст"><button id="type">Ввести</button><button id="refresh">Обновить экран</button></div>
+<div class="bar"><input id="x" type="number" placeholder="X" aria-label="Координата X"><input id="y" type="number" placeholder="Y" aria-label="Координата Y"><button id="click">Нажать</button></div>
+<div id="status">Готово.</div>
+<img id="screen" alt="Скриншот браузера">
+<script>
+const status=document.querySelector('#status'), screen=document.querySelector('#screen');
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const data=path.includes('screenshot')?null:await r.json();if(!r.ok)throw Error(data?.error||'Ошибка запроса');return data}
+async function shot(){screen.src='/api/screenshot?t='+Date.now()}
+document.querySelector('#open').onclick=async()=>{try{status.textContent='Открываю…';const d=await api('/api/open',{url:document.querySelector('#url').value});status.textContent=d.title+' — '+d.url;await shot()}catch(e){status.textContent=e.message}};
+document.querySelector('#type').onclick=async()=>{try{await api('/api/type',{text:document.querySelector('#text').value});status.textContent='Текст введён';await shot()}catch(e){status.textContent=e.message}};
+document.querySelector('#click').onclick=async()=>{try{await api('/api/click',{x:+document.querySelector('#x').value,y:+document.querySelector('#y').value});status.textContent='Нажатие выполнено';await shot()}catch(e){status.textContent=e.message}};
+document.querySelector('#refresh').onclick=shot;shot();
+</script>
+</body></html>
